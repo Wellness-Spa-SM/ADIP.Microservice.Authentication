@@ -43,6 +43,11 @@ namespace Authentication.Common.Constants
             public const int MAX_LENGTH = 200;
         }
 
+        public static class Geolocation
+        {
+            public const int MIN_LENGTH = 6;
+            public const int MAX_LENGTH = 100;
+        }
 
         public static class Guid
         {

@@ -6,13 +6,15 @@ using Microsoft.AspNetCore.Identity;
 using Authentication.Domain.Models.Entities;
 using TM.Common.EntityFrameworkCore.Models.Complex;
 using TM.Common.Utils.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Authentication.Api.Constants.StaticDetails;
 
 namespace Authentication.Api.Controllers
 {
     [Route("api/security/hidden")]
     [ApiController]
     //[Host("*:5050")]
-    //[Authorize]
+    [Authorize(Policy = Policies.Permisions.SECURITY)]
     public class SecurityController : ControllerBase
     {
         private readonly ISeederManager seederManager;

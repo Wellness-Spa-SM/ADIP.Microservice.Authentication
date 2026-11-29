@@ -11,13 +11,16 @@ namespace Authentication.Infrastructure.Contexts
     public class AuthenticationDbContext : IdentityDbContext<Account, Role, string>
     {
         #region ENTITIES
-        public virtual Entity<Account> Accounts { get; private set; }
+        public virtual Entity<Account> Accounts { get; set; }
+        public virtual Entity<SecurityDevice> SecurityDevices { get; set; }
+        public virtual Entity<AuditEvent> AuditEvents { get; set; }
 
         #endregion
 
         #region Codes Table
         public virtual Entity<Role> Roles { get; set; }
         public virtual Entity<AccountStatus> AccountStatuses { get; set; }
+        public virtual Entity<AuditAction> AuditActions { get; set; }
 
         #endregion
 
@@ -25,8 +28,12 @@ namespace Authentication.Infrastructure.Contexts
             base(options)
         {
             Accounts = new(Set<Account>());
+            SecurityDevices = new(Set<SecurityDevice>());
+            AuditEvents = new(Set<AuditEvent>());
+
             Roles = new(Set<Role>());
             AccountStatuses = new(Set<AccountStatus>());
+            AuditActions = new(Set<AuditAction>());
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -54,6 +61,10 @@ namespace Authentication.Infrastructure.Contexts
                     e.ToTable("Roles");
                     e.Property(p => p.Id).HasMaxLength(Regex.Guid.MAX_LENGTH_1);
                 });
+
+            modelBuilder.Entity<SecurityDevice>().ToTable("SecurityDevices");
+            modelBuilder.Entity<AuditEvent>().ToTable("AuditEvents");
+            modelBuilder.Entity<AuditAction>().ToTable("AuditActions");
 
             modelBuilder.Entity<AccountStatus>(
                 e => {
