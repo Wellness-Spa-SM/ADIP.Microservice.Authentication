@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Authentication.Domain.Interfaces.Repositories
 {
-    public interface ISecurityDeviceRepository : IBaseRepository<SecurityDevice, Guid>
+    public interface ISecurityDeviceRepository : IBaseEntityRepository<SecurityDevice, Guid>
     {
         Task<SecurityDevice?> GetByIpAndNameAsync(
             string ipAddress,

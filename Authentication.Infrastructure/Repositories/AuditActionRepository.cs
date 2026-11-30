@@ -16,14 +16,12 @@ namespace Authentication.Infrastructure.Repositories
         BaseEntityRepository<AuditAction, Guid>,
         IAuditActionRepository
     {
-        public AuditActionRepository(
-            AuthenticationDbContext dbContext,
-            IBaseRepository<AuditAction, Guid> baseRepository) :
-            base(dbContext, baseRepository, static ctx => ctx.AuditActions)
+        public AuditActionRepository(AuthenticationDbContext dbContext) :
+            base(dbContext, static ctx => ctx.AuditActions)
         {
         }
 
-        public async Task CreateAsync(AuditAction entity, CancellationToken cancellationToken) =>
+        public override async Task CreateAsync(AuditAction entity, CancellationToken cancellationToken) =>
             await CreateAsync(entity, Message.Error.AUDITACTION_EXIST, cancellationToken);
 
         public async Task<string> GetCodeById(Guid id, CancellationToken cancellationToken)
@@ -42,7 +40,7 @@ namespace Authentication.Infrastructure.Repositories
             return row.Id;
         }
 
-        public async Task<bool> IsExistAsync(AuditAction entity, CancellationToken cancellationToken)
+        public override async Task<bool> IsExistAsync(AuditAction entity, CancellationToken cancellationToken)
         {
             return await Entity.Untracked
                 .Where(d =>

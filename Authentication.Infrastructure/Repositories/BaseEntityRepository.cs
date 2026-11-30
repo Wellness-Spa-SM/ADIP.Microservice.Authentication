@@ -8,28 +8,28 @@ using TM.Common.Utils;
 
 namespace Authentication.Infrastructure.Repositories
 {
-    public class BaseEntityRepository<TEntity, TId> :
+    public abstract class BaseEntityRepository<TEntity, TId> :
         IBaseEntityRepository<TEntity, TId>
         where TEntity : class
     {
-        private readonly IBaseRepository<TEntity, TId> baseRepository;
         protected Entity<TEntity> Entity { get; private set; }
 
-        protected BaseEntityRepository(
+        public BaseEntityRepository(
             AuthenticationDbContext dbContext,
-            IBaseRepository<TEntity, TId> baseRepository,
             Func<AuthenticationDbContext, Entity<TEntity>> tableExpression)
         {
-            this.baseRepository = baseRepository;
             Entity = tableExpression.Invoke(dbContext);
         }
+
+        public abstract Task<bool> IsExistAsync(TEntity entity, CancellationToken cancellationToken);
+        public abstract Task CreateAsync(TEntity entity, CancellationToken cancellationToken);
 
         public async Task CreateAsync(
             TEntity data, 
             string notFoundMessage,
             CancellationToken cancellationToken)
         {
-            bool isExist = await baseRepository.IsExistAsync(data, cancellationToken);
+            bool isExist = await IsExistAsync(data, cancellationToken);
             Guard.ThrowInvalidOperationIf(isExist, notFoundMessage);
 
             await Entity.Source.AddAsync(data, cancellationToken);

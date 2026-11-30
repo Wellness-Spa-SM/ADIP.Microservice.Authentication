@@ -12,17 +12,16 @@ namespace Authentication.Infrastructure.Repositories
         BaseEntityRepository<AuditEvent, long>,
         IAuditEventRepository
     {
-        protected AuditEventRepository(
-            AuthenticationDbContext dbContext, 
-            IBaseRepository<AuditEvent, long> baseRepository) : 
-            base(dbContext, baseRepository, static ctx => ctx.AuditEvents)
+        public AuditEventRepository(
+            AuthenticationDbContext dbContext) : 
+            base(dbContext, static ctx => ctx.AuditEvents)
         {
         }
 
-        public async Task CreateAsync(AuditEvent entity, CancellationToken cancellationToken) =>
+        public override async Task CreateAsync(AuditEvent entity, CancellationToken cancellationToken) =>
             await CreateAsync(entity, Message.Error.AUDITEVENT_EXIST, cancellationToken);
 
-        public async Task<bool> IsExistAsync(AuditEvent auditEvent, CancellationToken cancellationToken)
+        public override async Task<bool> IsExistAsync(AuditEvent auditEvent, CancellationToken cancellationToken)
         {
             return await Entity.Untracked
                 .Where(d =>

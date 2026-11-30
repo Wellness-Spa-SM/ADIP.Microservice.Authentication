@@ -13,6 +13,7 @@ namespace Authentication.Application.Services.Implementations
     public class AccountService(
         IAccountRepository accountRepository,
         IUnsecureAccountRepository unsecureAccountRepository,
+        IAuditService auditService,
         IMasterRepository masterRepository,
         UserManager<Account> userManager) : 
         IAccountService

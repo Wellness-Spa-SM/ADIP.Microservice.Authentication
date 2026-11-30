@@ -5,8 +5,8 @@ using System.Text;
 
 namespace Authentication.Domain.Interfaces.Repositories
 {
-    public interface IAuditActionRepository : 
-        IBaseRepository<AuditAction, Guid>,
+    public interface IAuditActionRepository :
+        IBaseEntityRepository<AuditAction, Guid>,
         ICodesTableRepository<Guid>
     {
     }

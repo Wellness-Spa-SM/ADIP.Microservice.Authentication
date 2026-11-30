@@ -12,18 +12,16 @@ using TM.Common.Utils;
 
 namespace Authentication.Infrastructure.Repositories
 {
-    public class DeviceRepository :
+    public class SecurityDeviceRepository :
         BaseEntityRepository<SecurityDevice, Guid>,
         ISecurityDeviceRepository
     {
-        public DeviceRepository(
-            AuthenticationDbContext dbContext, 
-            IBaseRepository<SecurityDevice, Guid> baseRepository) : 
-            base(dbContext, baseRepository, static ctx => ctx.SecurityDevices)
+        public SecurityDeviceRepository(AuthenticationDbContext dbContext) : 
+            base(dbContext, static ctx => ctx.SecurityDevices)
         {
         }
 
-        public async Task CreateAsync(SecurityDevice securityDevice, CancellationToken cancellationToken) =>
+        public override async Task CreateAsync(SecurityDevice securityDevice, CancellationToken cancellationToken) =>
             await CreateAsync(securityDevice, Message.Error.SECURITYDEVICE_EXIST, cancellationToken);
 
         public async Task<SecurityDevice?> GetByIpAndNameAsync(
@@ -37,9 +35,7 @@ namespace Authentication.Infrastructure.Repositories
                 d => d.IpAddress == ipAddress && d.DeviceName == deviceName, cancellationToken);
         }
 
-        public async Task<bool> IsExistAsync(
-            SecurityDevice entity, 
-            CancellationToken cancellationToken)
+        public override async Task<bool> IsExistAsync(SecurityDevice entity, CancellationToken cancellationToken)
         {
             return await Entity.Untracked
                 .Where(d => 

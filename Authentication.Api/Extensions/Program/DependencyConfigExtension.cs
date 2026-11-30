@@ -20,6 +20,7 @@ namespace Authentication.Api.Extensions.Program
         {
             builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
             builder.Services.AddScoped<IAccountService, AccountService>();
+            builder.Services.AddScoped<IAuditService, AuditService>();
 
             builder.Services.AddTMSeederManager();
         }
