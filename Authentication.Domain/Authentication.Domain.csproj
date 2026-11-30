@@ -8,8 +8,6 @@
 
 	<ItemGroup>
 		<Folder Include="Interfaces\Models\" />
-		<Folder Include="Models\Dtos\" />
-		<Folder Include="Models\Complex\" />
 		<Folder Include="Utils\" />
 	</ItemGroup>
 	

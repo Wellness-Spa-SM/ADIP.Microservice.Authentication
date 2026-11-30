@@ -12,7 +12,7 @@ namespace Authentication.Domain.Models.Entities
     public class SecurityDevice : BaseEntity<Guid>, ICreatable
     {
         [Required]
-        public string Name { get; set; }
+        public string DeviceName { get; set; }
 
         [Required]
         public string IpAddress { get; set; }

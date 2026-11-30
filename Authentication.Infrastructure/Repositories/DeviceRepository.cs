@@ -1,22 +1,52 @@
-﻿using Authentication.Domain.Interfaces.Repositories;
+﻿using Authentication.Common.Constants;
+using Authentication.Domain.Interfaces.Repositories;
 using Authentication.Domain.Models.Entities;
 using Authentication.Infrastructure.Contexts;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Text;
+using TM.Common.EntityFrameworkCore.Models.DataAccessObjects;
+using TM.Common.Utils;
 
 namespace Authentication.Infrastructure.Repositories
 {
-    public class DeviceRepository(AuthenticationDbContext dbContext) : IDeviceRepository
+    public class DeviceRepository :
+        BaseEntityRepository<SecurityDevice, Guid>,
+        ISecurityDeviceRepository
     {
-        public async Task CreateAsync(SecurityDevice securityDevice, CancellationToken cancellationToken)
+        public DeviceRepository(
+            AuthenticationDbContext dbContext, 
+            IBaseRepository<SecurityDevice, Guid> baseRepository) : 
+            base(dbContext, baseRepository, static ctx => ctx.SecurityDevices)
         {
-            await dbContext.SecurityDevices.Source.AddAsync(securityDevice, cancellationToken);
         }
 
-        public Task GetByIpAndNameAsync(string ipAddress, string deviceName, CancellationToken cancellationToken)
+        public async Task CreateAsync(SecurityDevice securityDevice, CancellationToken cancellationToken) =>
+            await CreateAsync(securityDevice, Message.Error.SECURITYDEVICE_EXIST, cancellationToken);
+
+        public async Task<SecurityDevice?> GetByIpAndNameAsync(
+            string ipAddress, 
+            string deviceName, 
+            CancellationToken cancellationToken,
+            bool isUntrack = false)
         {
-            throw new NotImplementedException();
+            var entity = isUntrack ? Entity.Untracked : Entity.Source;
+            return await entity.FirstOrDefaultAsync(
+                d => d.IpAddress == ipAddress && d.DeviceName == deviceName, cancellationToken);
+        }
+
+        public async Task<bool> IsExistAsync(
+            SecurityDevice entity, 
+            CancellationToken cancellationToken)
+        {
+            return await Entity.Untracked
+                .Where(d => 
+                    d.IpAddress == entity.IpAddress 
+                    && d.DeviceName == entity.DeviceName
+                    && d.Geolocation == entity.Geolocation)
+                .AnyAsync(cancellationToken);
         }
     }
 }

@@ -5,8 +5,7 @@ using System.Text;
 
 namespace Authentication.Domain.Interfaces.Repositories
 {
-    public interface IAuditEventRepository
+    public interface IAuditEventRepository : IBaseRepository<AuditEvent, long>
     {
-        Task Create(AuditEvent auditEvent, CancellationToken cancellationToken);
     }
 }

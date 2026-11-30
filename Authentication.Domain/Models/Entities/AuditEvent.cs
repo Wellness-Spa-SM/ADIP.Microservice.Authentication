@@ -11,30 +11,35 @@ namespace Authentication.Domain.Models.Entities
     public class AuditEvent: BaseEntity<long>
     {
         [Required]
-        [StringLength(RegEx.Name.MAX_LENGTH, MinimumLength = RegEx.Name.MIN_LENGTH)]
+        [StringLength(
+            RegEx.Name.MAX_LENGTH, 
+            MinimumLength = RegEx.Name.MIN_LENGTH)]
         public string TableName { get; set; }
 
         [Required]
-        [StringLength(RegEx.Name.MAX_LENGTH, MinimumLength = RegEx.Name.MIN_LENGTH)]
+        [StringLength(
+            RegEx.Name.MAX_LENGTH, MinimumLength = 
+            RegEx.Name.MIN_LENGTH)]
         public string RowId { get; set; }
 
         [Required]
-        [StringLength(RegEx.Guid.MAX_LENGTH_1, MinimumLength = RegEx.Guid.MAX_LENGTH_1)]
-        public string ActionId { get; set; }
+        public Guid ActionId { get; set; }
         
-        [Required]
-        [StringLength(RegEx.Guid.MAX_LENGTH_1, MinimumLength = RegEx.Guid.MAX_LENGTH_1)]
+        [StringLength(
+            RegEx.Guid.MAX_LENGTH_1, 
+            MinimumLength = RegEx.Guid.MAX_LENGTH_1)]
         public string ActedBy { get; set; }
 
         [Required]
-        [StringLength(RegEx.Guid.MAX_LENGTH_1, MinimumLength = RegEx.Guid.MAX_LENGTH_1)]
-        public string ActedDeviceId { get; set; }
+        public Guid ActedDeviceId { get; set; }
 
         [Required]
-        public string DateTimeActed { get; set; }
+        public DateTimeOffset DateTimeActed { get; set; }
 
         [Required]
-        [StringLength(RegEx.Name.MAX_LENGTH, MinimumLength = RegEx.Name.MIN_LENGTH)]
+        [StringLength(
+            RegEx.Name.MAX_LENGTH, 
+            MinimumLength = RegEx.Name.MIN_LENGTH)]
         public string CorrelationId { get; set; }
     }
 }

@@ -1,0 +1,16 @@
+﻿using Authentication.Domain.Models.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Authentication.Domain.Interfaces.Repositories
+{
+    public interface ISecurityDeviceRepository : IBaseRepository<SecurityDevice, Guid>
+    {
+        Task<SecurityDevice?> GetByIpAndNameAsync(
+            string ipAddress,
+            string deviceName,
+            CancellationToken cancellationToken,
+            bool isUntrack = false);
+    }
+}

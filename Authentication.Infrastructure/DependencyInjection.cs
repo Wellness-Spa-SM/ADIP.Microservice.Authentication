@@ -17,6 +17,10 @@ namespace Authentication.Infrastructure
             #endregion
 
             #region REPOSITORIES
+            services.AddScoped(typeof(IBaseRepository<,>), typeof(BaseEntityRepository<,>));
+            services.AddScoped<IAuditEventRepository, AuditEventRepository>();
+            services.AddScoped<IAuditActionRepository, AuditActionRepository>();
+            services.AddScoped<ISecurityDeviceRepository, DeviceRepository>();
             services.AddScoped<IAccountRepository, AccountRepository>();
             services.AddScoped<IUnsecureAccountRepository, UnsecureAccountRepository>();
             services.AddScoped<IMasterRepository, MasterRepository>();

@@ -1,0 +1,41 @@
+﻿using Authentication.Domain.Models.Complex;
+using Authentication.Domain.Models.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using TM.Common.Utils;
+
+namespace Authentication.Application.Helpers
+{
+    internal class AuditEventHelper
+    {
+        internal static SecurityDevice ToSecurityDevice(SecurityDeviceDetails data, Guid? id = null)
+        {
+            return new()
+            {
+                Id = id ?? Guid.NewGuid(),
+                DeviceName = Security.Sanitize(data.DeviceName),
+                IpAddress = Security.Sanitize(data.IpAddress),
+                Geolocation = Security.Sanitize(data.Geolocation)
+            };
+        }
+
+        internal static AuditEvent ToAuditEvent(
+            AuditPrimaryDetails data, 
+            Guid auditActionId,
+            Guid securityDeviceId, 
+            long? id = null)
+        {
+            return new()
+            {
+                TableName = Security.Sanitize(data.TableName),
+                RowId = Security.Sanitize(data.RowId),
+                ActionId = auditActionId,
+                ActedBy = Security.Sanitize(data.AccountId),
+                ActedDeviceId = securityDeviceId,
+                DateTimeActed = DateTime.UtcNow,
+                CorrelationId = Guid.NewGuid().ToString()
+            };
+        }
+    }
+}

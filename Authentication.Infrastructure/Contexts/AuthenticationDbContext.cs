@@ -12,15 +12,15 @@ namespace Authentication.Infrastructure.Contexts
     {
         #region ENTITIES
         public virtual Entity<Account> Accounts { get; set; }
-        public virtual Entity<SecurityDevice> SecurityDevices { get; set; }
         public virtual Entity<AuditEvent> AuditEvents { get; set; }
+        public virtual Entity<SecurityDevice> SecurityDevices { get; set; }
 
         #endregion
 
         #region Codes Table
-        public virtual Entity<Role> Roles { get; set; }
         public virtual Entity<AccountStatus> AccountStatuses { get; set; }
         public virtual Entity<AuditAction> AuditActions { get; set; }
+        public virtual Entity<Role> Roles { get; set; }
 
         #endregion
 
@@ -28,12 +28,12 @@ namespace Authentication.Infrastructure.Contexts
             base(options)
         {
             Accounts = new(Set<Account>());
-            SecurityDevices = new(Set<SecurityDevice>());
             AuditEvents = new(Set<AuditEvent>());
+            SecurityDevices = new(Set<SecurityDevice>());
 
-            Roles = new(Set<Role>());
             AccountStatuses = new(Set<AccountStatus>());
             AuditActions = new(Set<AuditAction>());
+            Roles = new(Set<Role>());
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -41,35 +41,35 @@ namespace Authentication.Infrastructure.Contexts
             base.OnModelCreating(modelBuilder);
 
             // MODELS
-            modelBuilder.Entity<Account>()
-                .Ignore(a => a.LockoutEnabled)
-                .Ignore(a => a.TwoFactorEnabled)
-                .Ignore(a => a.AccessFailedCount)
-                .Ignore(a => a.PhoneNumber)
-                .Ignore(a => a.PhoneNumberConfirmed)
-                .Ignore(a => a.EmailConfirmed)
-                .Ignore(a => a.ConcurrencyStamp);
-
             modelBuilder.Entity<Account>(
-                e => {
+                e =>
+                {
                     e.ToTable("Accounts");
                     e.Property(p => p.Id).HasMaxLength(Regex.Guid.MAX_LENGTH_1);
+                    e.Ignore(a => a.LockoutEnabled)
+                    .Ignore(a => a.TwoFactorEnabled)
+                    .Ignore(a => a.AccessFailedCount)
+                    .Ignore(a => a.PhoneNumber)
+                    .Ignore(a => a.PhoneNumberConfirmed)
+                    .Ignore(a => a.EmailConfirmed)
+                    .Ignore(a => a.ConcurrencyStamp);
                 });
-
-            modelBuilder.Entity<Role>(
-                e => {
-                    e.ToTable("Roles");
-                    e.Property(p => p.Id).HasMaxLength(Regex.Guid.MAX_LENGTH_1);
-                });
-
-            modelBuilder.Entity<SecurityDevice>().ToTable("SecurityDevices");
             modelBuilder.Entity<AuditEvent>().ToTable("AuditEvents");
-            modelBuilder.Entity<AuditAction>().ToTable("AuditActions");
+            modelBuilder.Entity<SecurityDevice>().ToTable("SecurityDevices");
 
+
+            modelBuilder.Entity<AuditAction>().ToTable("AuditActions");
             modelBuilder.Entity<AccountStatus>(
-                e => {
+                e =>
+                {
                     e.HasIndex(e => e.Id).IsUnique();
                     e.ToTable("AccountStatuses");
+                    e.Property(p => p.Id).HasMaxLength(Regex.Guid.MAX_LENGTH_1);
+                });
+            modelBuilder.Entity<Role>(
+                e =>
+                {
+                    e.ToTable("Roles");
                     e.Property(p => p.Id).HasMaxLength(Regex.Guid.MAX_LENGTH_1);
                 });
         }
