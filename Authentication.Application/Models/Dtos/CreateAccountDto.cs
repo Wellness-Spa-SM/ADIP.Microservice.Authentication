@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Authentication.Common.Constants;
 using Authentication.Common.Constants.Enums;
+using Authentication.Domain.Models.Complex;
 
 namespace Authentication.Application.Models.Dtos
 {
@@ -35,5 +36,8 @@ namespace Authentication.Application.Models.Dtos
 
         [Required]
         public RoleType RoleType { get; set; }
+
+        [Required]
+        public SecurityDeviceDetails SecurityDeviceDetails { get; set; }
     }
 }

@@ -3,6 +3,7 @@ using Authentication.Domain.Models.Entities;
 using Authentication.Infrastructure.Contexts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using TM.Common.Utils;
 
 namespace Authentication.Infrastructure.Repositories
 {
@@ -23,8 +24,7 @@ namespace Authentication.Infrastructure.Repositories
         public async Task CreateAsync(Account account, string password, CancellationToken cancellationToken)
         {
             var result = await userManager.CreateAsync(account, password);
-            if (!result.Succeeded)
-                throw new Exception(result.Errors.ToString());
+            Guard.ThrowInvalidOperationIf(!result.Succeeded, result.Errors.First().Description);
         }
 
         public async Task<Account?> FindByNames(string firstName, string lastName, string username, CancellationToken cancellationToken) => 

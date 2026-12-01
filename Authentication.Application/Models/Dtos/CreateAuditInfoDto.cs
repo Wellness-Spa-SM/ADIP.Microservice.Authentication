@@ -13,7 +13,6 @@ namespace Authentication.Application.Models.Dtos
         public AuditPrimaryDetails AuditPrimaryDetails { get; set; }
         public SecurityDeviceDetails SecurityDeviceDetails { get; set; }
 
-
         [Required]
         public AuditActionType ActionType { get; set; }
     }

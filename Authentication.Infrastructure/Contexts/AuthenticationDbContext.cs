@@ -44,15 +44,23 @@ namespace Authentication.Infrastructure.Contexts
             modelBuilder.Entity<Account>(
                 e =>
                 {
-                    e.ToTable("Accounts");
+                    e.ToTable("Accounts", a => 
+                        a.IsTemporal(
+                            t =>
+                            {
+                                t.UseHistoryTable("AccountHistory");
+                                t.HasPeriodStart("PeriodStartDateTime");
+                                t.HasPeriodEnd("PeriodEndDateTime");
+                            })
+                    );
                     e.Property(p => p.Id).HasMaxLength(Regex.Guid.MAX_LENGTH_1);
                     e.Ignore(a => a.LockoutEnabled)
-                    .Ignore(a => a.TwoFactorEnabled)
-                    .Ignore(a => a.AccessFailedCount)
-                    .Ignore(a => a.PhoneNumber)
-                    .Ignore(a => a.PhoneNumberConfirmed)
-                    .Ignore(a => a.EmailConfirmed)
-                    .Ignore(a => a.ConcurrencyStamp);
+                        .Ignore(a => a.TwoFactorEnabled)
+                        .Ignore(a => a.AccessFailedCount)
+                        .Ignore(a => a.PhoneNumber)
+                        .Ignore(a => a.PhoneNumberConfirmed)
+                        .Ignore(a => a.EmailConfirmed)
+                        .Ignore(a => a.ConcurrencyStamp);
                 });
             modelBuilder.Entity<AuditEvent>().ToTable("AuditEvents");
             modelBuilder.Entity<SecurityDevice>().ToTable("SecurityDevices");

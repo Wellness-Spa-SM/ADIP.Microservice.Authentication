@@ -1,7 +1,11 @@
-﻿using Authentication.Domain.Models.Complex;
+﻿using Authentication.Application.Models.Dtos;
+using Authentication.Common.Constants;
+using Authentication.Common.Constants.Enums;
+using Authentication.Domain.Models.Complex;
 using Authentication.Domain.Models.Entities;
 using System;
 using System.Collections.Generic;
+using System.Security.Principal;
 using System.Text;
 using TM.Common.Utils;
 
@@ -35,6 +39,34 @@ namespace Authentication.Application.Helpers
                 ActedDeviceId = securityDeviceId,
                 DateTimeActed = DateTime.UtcNow,
                 CorrelationId = Guid.NewGuid().ToString()
+            };
+        }
+
+        internal static CreateAuditInfoDto ToCreateAuditInfo(
+            string tableName, 
+            string rowId,
+            string ipAddress,
+            string geolocation = StaticDetail.UNKNWON_GEOLOCATION,
+            string deviceName = StaticDetail.UNKNWON_DEVICE,
+            string accountId = "",
+            AuditActionType? actionType = AuditActionType.Create)
+        {
+            return new ()
+            {
+                AuditPrimaryDetails = new()
+                {
+                    AccountId = accountId,
+                    TableName = nameof(Account),
+                    RowId = rowId,
+                    CorrelationId = Guid.NewGuid().ToString()
+                },
+                SecurityDeviceDetails = new()
+                {
+                    Geolocation = geolocation,
+                    IpAddress = ipAddress,
+                    DeviceName = deviceName
+                },
+                ActionType = AuditActionType.Create
             };
         }
     }

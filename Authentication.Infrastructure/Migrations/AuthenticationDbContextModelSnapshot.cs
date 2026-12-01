@@ -16,7 +16,7 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128102714_InitDb3";
+    public override string LastMigrationId => "20261201072141_InitDb4";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -100,24 +100,19 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(300)
                     .HasColumnType("nvarchar(300)");
 
-                b.Property<string>("ActedDeviceId")
-                    .IsRequired()
-                    .HasMaxLength(300)
-                    .HasColumnType("nvarchar(300)");
+                b.Property<Guid>("ActedDeviceId")
+                    .HasColumnType("uniqueidentifier");
 
-                b.Property<string>("ActionId")
-                    .IsRequired()
-                    .HasMaxLength(300)
-                    .HasColumnType("nvarchar(300)");
+                b.Property<Guid>("ActionId")
+                    .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("CorrelationId")
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
-                b.Property<string>("DateTimeActed")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                b.Property<DateTimeOffset>("DateTimeActed")
+                    .HasColumnType("datetimeoffset");
 
                 b.Property<string>("RowId")
                     .IsRequired()
@@ -270,15 +265,15 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<string>("DeviceName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("Geolocation")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("IpAddress")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 

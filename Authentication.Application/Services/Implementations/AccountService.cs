@@ -2,7 +2,9 @@
 using Authentication.Application.Models.Dtos;
 using Authentication.Application.Services.Interfaces;
 using Authentication.Common;
+using Authentication.Common.Constants.Enums;
 using Authentication.Domain.Interfaces.Repositories;
+using Authentication.Domain.Models.Complex;
 using Authentication.Domain.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using TM.Common.EntityFrameworkCore.Models.Complex;
@@ -24,6 +26,15 @@ namespace Authentication.Application.Services.Implementations
             {
                 var account = AccountHelper.ToAccount(data);
                 await accountRepository.CreateAsync(account, data.Password, cancellationToken);
+                var auditInfo = AuditEventHelper.ToCreateAuditInfo(
+                    tableName: nameof(Account),
+                    rowId: account.Id,
+                    ipAddress: data.SecurityDeviceDetails.IpAddress,
+                    geolocation: data.SecurityDeviceDetails.Geolocation,
+                    deviceName: data.SecurityDeviceDetails.DeviceName,
+                    accountId: account.Id);
+
+                await auditService.CreateAsync(auditInfo, CancellationToken.None);
 
                 return TaskResult.Success("Created Account Successfully");
             }
