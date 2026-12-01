@@ -16,5 +16,8 @@ namespace Authentication.Domain.Models.Complex
 
         [Required]
         public string Geolocation { get; set; }
+
+        [Required]
+        public string UserAgent { get; set; }
     }
 }

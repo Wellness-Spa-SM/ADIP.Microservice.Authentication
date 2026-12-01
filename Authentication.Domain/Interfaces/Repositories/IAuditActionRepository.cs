@@ -9,5 +9,6 @@ namespace Authentication.Domain.Interfaces.Repositories
         IBaseEntityRepository<AuditAction, Guid>,
         ICodesTableRepository<Guid>
     {
+        IEnumerable<string> GetAffectedFields(string tableName);
     }
 }

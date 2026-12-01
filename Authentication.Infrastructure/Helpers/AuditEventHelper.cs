@@ -1,15 +1,14 @@
-﻿using Authentication.Application.Models.Dtos;
-using Authentication.Common.Constants;
+﻿using Authentication.Common.Constants;
 using Authentication.Common.Constants.Enums;
 using Authentication.Domain.Models.Complex;
 using Authentication.Domain.Models.Entities;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Security.Principal;
 using System.Text;
 using TM.Common.Utils;
 
-namespace Authentication.Application.Helpers
+namespace Authentication.Infrastructure.Helpers
 {
     internal class AuditEventHelper
     {
@@ -20,20 +19,23 @@ namespace Authentication.Application.Helpers
                 Id = id ?? Guid.NewGuid(),
                 DeviceName = Security.Sanitize(data.DeviceName),
                 IpAddress = Security.Sanitize(data.IpAddress),
-                Geolocation = Security.Sanitize(data.Geolocation)
+                Geolocation = Security.Sanitize(data.Geolocation),
+                UserAgent = Security.Sanitize(data.UserAgent)
             };
         }
 
         internal static AuditEvent ToAuditEvent(
-            AuditPrimaryDetails data, 
+            AuditPrimaryDetails data,
             Guid auditActionId,
-            Guid securityDeviceId, 
+            Guid securityDeviceId,
+            IEnumerable<string> affectedFields,
             long? id = null)
         {
             return new()
             {
                 TableName = Security.Sanitize(data.TableName),
                 RowId = Security.Sanitize(data.RowId),
+                AffectedColumns = JsonConvert.ToString(affectedFields),
                 ActionId = auditActionId,
                 ActedBy = Security.Sanitize(data.AccountId),
                 ActedDeviceId = securityDeviceId,
@@ -42,32 +44,53 @@ namespace Authentication.Application.Helpers
             };
         }
 
-        internal static CreateAuditInfoDto ToCreateAuditInfo(
-            string tableName, 
+        internal static AuditWriteInfo ToAuditWriteInfo(
+            string tableName,
             string rowId,
             string ipAddress,
-            string geolocation = StaticDetail.UNKNWON_GEOLOCATION,
-            string deviceName = StaticDetail.UNKNWON_DEVICE,
+            string geolocation = StaticDetail.UNKNOWN_GEOLOCATION,
+            string deviceName = StaticDetail.UNKNOWN_DEVICE,
+            string userAgent = StaticDetail.UNKNOWN_USER_AGENT,
             string accountId = "",
             AuditActionType? actionType = AuditActionType.Create)
         {
-            return new ()
+            return new()
             {
                 AuditPrimaryDetails = new()
                 {
                     AccountId = accountId,
-                    TableName = nameof(Account),
+                    TableName = tableName,
                     RowId = rowId,
-                    CorrelationId = Guid.NewGuid().ToString()
+                    CorrelationId = Guid.NewGuid().ToString(),
                 },
                 SecurityDeviceDetails = new()
                 {
                     Geolocation = geolocation,
                     IpAddress = ipAddress,
-                    DeviceName = deviceName
+                    DeviceName = deviceName,
+                    UserAgent = userAgent
                 },
                 ActionType = AuditActionType.Create
             };
+        }
+
+
+        internal static AuditWriteInfo ToAuditWriteInfo(
+            string tableName,
+            string rowId,
+            SecurityDeviceDetails securityDeviceDetails,
+            string accountId = "",
+            AuditActionType? actionType = AuditActionType.Create)
+        {
+            return ToAuditWriteInfo(
+                tableName,
+                rowId,
+                securityDeviceDetails.IpAddress,
+                securityDeviceDetails.Geolocation,
+                securityDeviceDetails.DeviceName,
+                securityDeviceDetails.UserAgent,
+                accountId,
+                actionType);
         }
     }
 }

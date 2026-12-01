@@ -20,6 +20,9 @@ namespace Authentication.Domain.Models.Entities
         [Required]
         public string Geolocation { get; set; }
 
+        [Required]
+        public string UserAgent { get; set; }
+
         public DateTime DateTimeCreated => DateTime.UtcNow;
     }
 }

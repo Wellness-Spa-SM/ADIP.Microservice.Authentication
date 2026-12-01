@@ -1,5 +1,7 @@
-﻿using Authentication.Domain.Interfaces.Repositories;
+﻿using Authentication.Domain.Interfaces;
+using Authentication.Domain.Interfaces.Repositories;
 using Authentication.Infrastructure.Contexts;
+using Authentication.Infrastructure.Handlers;
 using Authentication.Infrastructure.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using TM.Common.Utils.Interfaces;
@@ -24,6 +26,8 @@ namespace Authentication.Infrastructure
             services.AddScoped<IUnsecureAccountRepository, UnsecureAccountRepository>();
             services.AddScoped<IMasterRepository, MasterRepository>();
             #endregion
+
+            services.AddScoped<IAuditManager, AuditManager>();
 
             return services;
         }

@@ -1,31 +1,34 @@
-﻿using Authentication.Application.Helpers;
-using Authentication.Application.Models.Dtos;
-using Authentication.Application.Services.Interfaces;
-using Authentication.Common;
+﻿using Authentication.Common;
 using Authentication.Common.Constants.Enums;
+using Authentication.Domain.Interfaces;
 using Authentication.Domain.Interfaces.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Authentication.Domain.Models.Complex;
+using Authentication.Infrastructure.Helpers;
 
-namespace Authentication.Application.Services.Implementations
+namespace Authentication.Infrastructure.Handlers
 {
-    public class AuditService(
+    public class AuditManager(
         IMasterRepository masterRepository,
         IAuditEventRepository auditEventRepository,
         ISecurityDeviceRepository securityDeviceRepository,
         IAuditActionRepository auditActionRepository
-    ) : IAuditService
+    ) : IAuditManager
     {
-        public async Task CreateAsync(CreateAuditInfoDto data, CancellationToken cancellationToken)
+        public async Task WriteAsync(AuditWriteInfo data, CancellationToken cancellationToken)
         {
+            string code = Utils.EnumToCode<AuditActionType>(data.ActionType);
+            var affectedFields = auditActionRepository.GetAffectedFields(data.AuditPrimaryDetails.TableName);
+            
             var securityDevice = AuditEventHelper.ToSecurityDevice(data.SecurityDeviceDetails);
             await securityDeviceRepository.CreateAsync(securityDevice, cancellationToken);
             await masterRepository.SaveAsync(cancellationToken);
 
-            string code = Utils.EnumToCode<AuditActionType>(data.ActionType);
             var auditActionId = await auditActionRepository.GetIdByCode(code, cancellationToken);
-            var auditEvent = AuditEventHelper.ToAuditEvent(data.AuditPrimaryDetails, auditActionId, securityDevice.Id);
+            var auditEvent = AuditEventHelper.ToAuditEvent(
+                data.AuditPrimaryDetails, 
+                auditActionId, 
+                securityDevice.Id,
+                affectedFields);
             await auditEventRepository.CreateAsync(auditEvent, cancellationToken);
             await masterRepository.SaveAsync(cancellationToken);
         }

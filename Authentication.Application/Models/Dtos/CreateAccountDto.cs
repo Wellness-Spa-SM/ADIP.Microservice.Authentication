@@ -36,8 +36,5 @@ namespace Authentication.Application.Models.Dtos
 
         [Required]
         public RoleType RoleType { get; set; }
-
-        [Required]
-        public SecurityDeviceDetails SecurityDeviceDetails { get; set; }
     }
 }

@@ -1,9 +1,12 @@
 ﻿using Authentication.Common.Constants;
+using Authentication.Domain.Interfaces;
 using Authentication.Domain.Interfaces.Repositories;
 using Authentication.Domain.Models.Entities;
 using Authentication.Domain.Models.Entities.CodesTable;
 using Authentication.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Polly;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,13 +19,33 @@ namespace Authentication.Infrastructure.Repositories
         BaseEntityRepository<AuditAction, Guid>,
         IAuditActionRepository
     {
-        public AuditActionRepository(AuthenticationDbContext dbContext) :
-            base(dbContext, static ctx => ctx.AuditActions)
+        private readonly ChangeTracker changeTracker;
+
+        public AuditActionRepository(
+            AuthenticationDbContext dbContext,
+            IAuditManager auditManager) :
+            base(dbContext, auditManager, static ctx => ctx.AuditActions)
         {
+            changeTracker = dbContext.ChangeTracker;
         }
 
         public override async Task CreateAsync(AuditAction entity, CancellationToken cancellationToken) =>
             await CreateAsync(entity, Message.Error.AUDITACTION_EXIST, cancellationToken);
+
+        public IEnumerable<string> GetAffectedFields(string tableName)
+        {
+            return changeTracker.Entries()
+                .Where(e =>
+                    e.Metadata.GetTableName() == tableName &&
+                    e.State == EntityState.Modified)
+                .SelectMany(e =>
+                    e.Properties
+                        .Where(p => p.IsModified)
+                        .Select(p => p.Metadata.Name))
+                .Distinct()
+                .ToList();
+        }
+
 
         public async Task<string> GetCodeById(Guid id, CancellationToken cancellationToken)
         {

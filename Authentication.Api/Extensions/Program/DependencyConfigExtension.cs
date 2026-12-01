@@ -5,6 +5,7 @@ using Authentication.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using TM.Common.Utils.Interfaces;
 using TM.Common.Utils.Extensions;
+using Authentication.Domain.Interfaces;
 
 namespace Authentication.Api.Extensions.Program
 {
@@ -20,7 +21,6 @@ namespace Authentication.Api.Extensions.Program
         {
             builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
             builder.Services.AddScoped<IAccountService, AccountService>();
-            builder.Services.AddScoped<IAuditService, AuditService>();
 
             builder.Services.AddTMSeederManager();
         }

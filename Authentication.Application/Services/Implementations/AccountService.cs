@@ -2,6 +2,7 @@
 using Authentication.Application.Models.Dtos;
 using Authentication.Application.Services.Interfaces;
 using Authentication.Common;
+using Authentication.Common.Constants;
 using Authentication.Common.Constants.Enums;
 using Authentication.Domain.Interfaces.Repositories;
 using Authentication.Domain.Models.Complex;
@@ -15,28 +16,22 @@ namespace Authentication.Application.Services.Implementations
     public class AccountService(
         IAccountRepository accountRepository,
         IUnsecureAccountRepository unsecureAccountRepository,
-        IAuditService auditService,
         IMasterRepository masterRepository,
         UserManager<Account> userManager) : 
         IAccountService
     {
-        public async Task<TaskResult> CreateAccount(CreateAccountDto data, CancellationToken cancellationToken)
+        public async Task<TaskResult> CreateAccount(RequestDto<CreateAccountDto> request, CancellationToken cancellationToken)
         {
             try
             {
-                var account = AccountHelper.ToAccount(data);
-                await accountRepository.CreateAsync(account, data.Password, cancellationToken);
-                var auditInfo = AuditEventHelper.ToCreateAuditInfo(
-                    tableName: nameof(Account),
-                    rowId: account.Id,
-                    ipAddress: data.SecurityDeviceDetails.IpAddress,
-                    geolocation: data.SecurityDeviceDetails.Geolocation,
-                    deviceName: data.SecurityDeviceDetails.DeviceName,
-                    accountId: account.Id);
-
-                await auditService.CreateAsync(auditInfo, CancellationToken.None);
-
-                return TaskResult.Success("Created Account Successfully");
+                var account = AccountHelper.ToAccount(request.Data);
+                await accountRepository.CreateAsync(
+                    account, 
+                    request.Data.Password, 
+                    request.SecurityDeviceDetails, 
+                    cancellationToken);
+                
+                return TaskResult.Success(Message.Success.ACCOUNT_CREATED);
             }
             catch (Exception ex)
             {
@@ -50,12 +45,12 @@ namespace Authentication.Application.Services.Implementations
             {
                 var email = Utils.NormalizeString(data.Email);
                 var account = await userManager.FindByEmailAsync(email);
-                Guard.AgainstNull(account, "Account does not exist");
+                Guard.AgainstNull(account, Message.Error.ACCOUNT_NOT_FOUND);
 
                 await unsecureAccountRepository.UpdatePasswordAsync(account, data.NewPassword, cancellationToken);
                 await masterRepository.SaveAsync(cancellationToken);
 
-                return TaskResult.Success("Account Password Updated in unsecure way");
+                return TaskResult.Success(Message.Success.ACCOUNT_PASSWORD_UPDATED_UNSECURE);
             }
             catch (Exception ex)
             {
@@ -69,12 +64,12 @@ namespace Authentication.Application.Services.Implementations
             {
                 var email = Utils.NormalizeString(data.Email);
                 var account = await userManager.FindByEmailAsync(email);
-                Guard.AgainstNull(account, "Account does not exist");
+                Guard.AgainstNull(account, Message.Error.ACCOUNT_NOT_FOUND);
 
                 var result = await userManager.ChangePasswordAsync(account, data.OldPassword, data.NewPassword);
                 Guard.ThrowInvalidOperationIf(!result.Succeeded, result.Errors.Select(e => e.Description).FirstOrDefault() ?? "Failed to change password");
 
-                return TaskResult.Success("Account Password Updated");
+                return TaskResult.Success(Message.Success.ACCOUNT_PASSWORD_UPDATED);
             }
             catch (Exception ex)
             {

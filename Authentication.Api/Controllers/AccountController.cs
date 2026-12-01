@@ -19,7 +19,7 @@ namespace Authentication.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<TaskResult> CreateAccount([FromBody] CreateAccountDto data, CancellationToken cancellationToken)
+        public async Task<TaskResult> CreateAccount([FromBody] RequestDto<CreateAccountDto> data, CancellationToken cancellationToken)
         {
             return await accountService.CreateAccount(data, cancellationToken);
         }
