@@ -4,12 +4,15 @@ using Authentication.Application.Services.Interfaces;
 using Authentication.Common;
 using Authentication.Common.Constants;
 using Authentication.Common.Constants.Enums;
+using Authentication.Domain.Interfaces;
 using Authentication.Domain.Interfaces.Repositories;
 using Authentication.Domain.Models.Complex;
 using Authentication.Domain.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using TM.Common.EntityFrameworkCore.Models.Complex;
+using TM.Common.EntityFrameworkCore.Models.DataAccessObjects;
 using TM.Common.Utils;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Authentication.Application.Services.Implementations
 {
@@ -30,7 +33,6 @@ namespace Authentication.Application.Services.Implementations
                     request.Data.Password, 
                     request.SecurityDeviceDetails, 
                     cancellationToken);
-                
                 return TaskResult.Success(Message.Success.ACCOUNT_CREATED);
             }
             catch (Exception ex)

@@ -22,9 +22,8 @@ namespace Authentication.Infrastructure.Repositories
         private readonly ChangeTracker changeTracker;
 
         public AuditActionRepository(
-            AuthenticationDbContext dbContext,
-            IAuditManager auditManager) :
-            base(dbContext, auditManager, static ctx => ctx.AuditActions)
+            AuthenticationDbContext dbContext) :
+            base(dbContext, static ctx => ctx.AuditActions)
         {
             changeTracker = dbContext.ChangeTracker;
         }
