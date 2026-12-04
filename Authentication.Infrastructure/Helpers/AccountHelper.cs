@@ -21,7 +21,7 @@ namespace Authentication.Infrastructure.Helpers
             return new AccountStatus
             {
                 Id = id ?? Guid.NewGuid(),
-                Code = code.ToString(),
+                Code = ((int)code).ToString(),
                 Title = title,
                 Priority = priority,
                 CreatedBy = creator,

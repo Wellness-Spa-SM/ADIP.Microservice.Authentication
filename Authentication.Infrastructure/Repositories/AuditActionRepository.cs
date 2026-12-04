@@ -36,13 +36,11 @@ namespace Authentication.Infrastructure.Repositories
             return changeTracker.Entries()
                 .Where(e =>
                     e.Metadata.GetTableName() == tableName &&
-                    e.State == EntityState.Modified)
+                    (e.State == EntityState.Modified || e.State == EntityState.Added))
                 .SelectMany(e =>
                     e.Properties
-                        .Where(p => p.IsModified)
                         .Select(p => p.Metadata.Name))
-                .Distinct()
-                .ToList();
+                .Distinct();
         }
 
 

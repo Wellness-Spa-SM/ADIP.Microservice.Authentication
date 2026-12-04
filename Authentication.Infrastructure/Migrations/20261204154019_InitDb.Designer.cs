@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Authentication.Infrastructure.Migrations;
 
 [DbContext(typeof(AuthenticationDbContext))]
-[Migration("20261124155513_InitDb2")]
-partial class _20261124155513_InitDb2
+[Migration("20261204154019_InitDb")]
+partial class _20261204154019_InitDb
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -61,6 +61,16 @@ partial class _20261124155513_InitDb2
                 b.Property<string>("PasswordHash")
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<DateTime>("PeriodEndDateTime")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("datetime2")
+                    .HasColumnName("PeriodEndDateTime");
+
+                b.Property<DateTime>("PeriodStartDateTime")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("datetime2")
+                    .HasColumnName("PeriodStartDateTime");
+
                 b.Property<string>("SecurityHash")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -83,6 +93,67 @@ partial class _20261124155513_InitDb2
                     .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("Accounts");
+
+                b.ToTable(tb => tb.IsTemporal(ttb =>
+                        {
+                            ttb.UseHistoryTable("AccountHistory");
+                            ttb
+                                .HasPeriodStart("PeriodStartDateTime")
+                                .HasColumnName("PeriodStartDateTime");
+                            ttb
+                                .HasPeriodEnd("PeriodEndDateTime")
+                                .HasColumnName("PeriodEndDateTime");
+                        }));
+            });
+
+        modelBuilder.Entity("Authentication.Domain.Models.Entities.AuditEvent", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("ActedBy")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.Property<Guid>("ActedDeviceId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ActionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("AffectedColumns")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("CorrelationId")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTimeOffset>("DateTimeActed")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("RowId")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("SessionId")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("TableName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.HasKey("Id");
+
+                b.ToTable("AuditEvents");
             });
 
         modelBuilder.Entity("Authentication.Domain.Models.Entities.CodesTable.AccountStatus", b =>
@@ -126,6 +197,45 @@ partial class _20261124155513_InitDb2
                     .IsUnique();
 
                 b.ToTable("AccountStatuses");
+            });
+
+        modelBuilder.Entity("Authentication.Domain.Models.Entities.CodesTable.AuditAction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("CreatedBy")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("DateTimeCreated")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("DateTimeModified")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<string>("ModifiedBy")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("Priority")
+                    .HasColumnType("int");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("AuditActions");
             });
 
         modelBuilder.Entity("Authentication.Domain.Models.Entities.CodesTable.Role", b =>
@@ -174,6 +284,33 @@ partial class _20261124155513_InitDb2
                     .HasFilter("[NormalizedName] IS NOT NULL");
 
                 b.ToTable("Roles");
+            });
+
+        modelBuilder.Entity("Authentication.Domain.Models.Entities.SecurityDevice", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("DeviceName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Geolocation")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("IpAddress")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("UserAgent")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("SecurityDevices");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

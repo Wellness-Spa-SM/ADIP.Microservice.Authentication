@@ -1,13 +1,14 @@
 ﻿using Authentication.Common.Constants;
-using Authentication.Common.Constants.Enums;
+using Types = Authentication.Common.Constants.Enums;
 using Authentication.Domain.Models.Complex;
 using Authentication.Domain.Models.Entities;
+using Authentication.Domain.Models.Entities.CodesTable;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using TM.Common.Utils;
-
+using Authentication.Common;
 namespace Authentication.Infrastructure.Helpers
 {
     internal class AuditEventHelper
@@ -35,12 +36,13 @@ namespace Authentication.Infrastructure.Helpers
             {
                 TableName = Security.Sanitize(data.TableName),
                 RowId = Security.Sanitize(data.RowId),
-                AffectedColumns = JsonConvert.ToString(affectedFields),
+                AffectedColumns = JsonConvert.SerializeObject(affectedFields),
                 ActionId = auditActionId,
                 ActedBy = Security.Sanitize(data.AccountId),
                 ActedDeviceId = securityDeviceId,
                 DateTimeActed = DateTime.UtcNow,
-                CorrelationId = Guid.NewGuid().ToString()
+                CorrelationId = Guid.NewGuid().ToString(),
+                SessionId = Guid.NewGuid().ToString()
             };
         }
 
@@ -52,7 +54,7 @@ namespace Authentication.Infrastructure.Helpers
             string deviceName = StaticDetail.UNKNOWN_DEVICE,
             string userAgent = StaticDetail.UNKNOWN_USER_AGENT,
             string accountId = "",
-            AuditActionType? actionType = AuditActionType.Create)
+            Types.AuditActionType? actionType = Types.AuditActionType.Create)
         {
             return new()
             {
@@ -61,16 +63,15 @@ namespace Authentication.Infrastructure.Helpers
                     AccountId = accountId,
                     TableName = tableName,
                     RowId = rowId,
-                    CorrelationId = Guid.NewGuid().ToString(),
                 },
                 SecurityDeviceDetails = new()
                 {
-                    Geolocation = geolocation,
-                    IpAddress = ipAddress,
-                    DeviceName = deviceName,
-                    UserAgent = userAgent
+                    Geolocation = Security.Sanitize(geolocation),
+                    IpAddress = Security.Sanitize(ipAddress),
+                    DeviceName = Security.Sanitize(deviceName),
+                    UserAgent = Security.Sanitize(userAgent)
                 },
-                ActionType = AuditActionType.Create
+                ActionType = Types.AuditActionType.Create
             };
         }
 
@@ -80,7 +81,7 @@ namespace Authentication.Infrastructure.Helpers
             string rowId,
             SecurityDeviceDetails securityDeviceDetails,
             string accountId = "",
-            AuditActionType? actionType = AuditActionType.Create)
+            Types.AuditActionType? actionType = Types.AuditActionType.Create)
         {
             return ToAuditWriteInfo(
                 tableName,
@@ -91,6 +92,29 @@ namespace Authentication.Infrastructure.Helpers
                 securityDeviceDetails.UserAgent,
                 accountId,
                 actionType);
+        }
+
+
+        internal static AuditAction ToAuditAction(
+            Types.AuditActionType code,
+            string title,
+            Guid? id = null,
+            string creator = StaticDetail.DOMAIN_SYSTEM,
+            int priority = StaticDetail.PRIORITY_DEFAULT
+        )
+        {
+            return new AuditAction
+            {
+                Id = id ?? Guid.NewGuid(),
+                Code = ((int)code).ToString(),
+                Title = title,
+                Priority = priority,
+                CreatedBy = creator,
+                DateTimeCreated = DateTime.Now,
+                ModifiedBy = creator,
+                DateTimeModified = DateTime.Now,
+                IsActive = true,
+            };
         }
     }
 }

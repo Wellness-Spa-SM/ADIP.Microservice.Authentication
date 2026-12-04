@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Authentication.Infrastructure.Migrations;
 
 /// <inheritdoc />
-public partial class _20261124100006_InitDb : Migration
+public partial class _20261204154019_InitDb : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,6 +20,10 @@ public partial class _20261124100006_InitDb : Migration
                 OpenId = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                PeriodEndDateTime = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    .Annotation("SqlServer:TemporalIsPeriodEndColumn", true),
+                PeriodStartDateTime = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    .Annotation("SqlServer:TemporalIsPeriodStartColumn", true),
                 UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                 NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                 Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -31,7 +35,12 @@ public partial class _20261124100006_InitDb : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_Accounts", x => x.Id);
-            });
+            })
+            .Annotation("SqlServer:IsTemporal", true)
+            .Annotation("SqlServer:TemporalHistoryTableName", "AccountHistory")
+            .Annotation("SqlServer:TemporalHistoryTableSchema", null)
+            .Annotation("SqlServer:TemporalPeriodEndColumnName", "PeriodEndDateTime")
+            .Annotation("SqlServer:TemporalPeriodStartColumnName", "PeriodStartDateTime");
 
         migrationBuilder.CreateTable(
             name: "AccountStatuses",
@@ -53,10 +62,51 @@ public partial class _20261124100006_InitDb : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "AuditActions",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                DateTimeModified = table.Column<DateTime>(type: "datetime2", nullable: false),
+                IsActive = table.Column<bool>(type: "bit", nullable: false),
+                CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                DateTimeCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
+                Code = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Priority = table.Column<int>(type: "int", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AuditActions", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AuditEvents",
+            columns: table => new
+            {
+                Id = table.Column<long>(type: "bigint", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                TableName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                RowId = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                ActionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                ActedBy = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
+                ActedDeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                DateTimeActed = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                AffectedColumns = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                CorrelationId = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                SessionId = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AuditEvents", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
             name: "Roles",
             columns: table => new
             {
                 Id = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
+                RoleType = table.Column<int>(type: "int", nullable: false),
                 ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 DateTimeModified = table.Column<DateTime>(type: "datetime2", nullable: false),
                 IsActive = table.Column<bool>(type: "bit", nullable: false),
@@ -69,6 +119,21 @@ public partial class _20261124100006_InitDb : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_Roles", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "SecurityDevices",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                DeviceName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                IpAddress = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Geolocation = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                UserAgent = table.Column<string>(type: "nvarchar(max)", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_SecurityDevices", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -245,9 +310,23 @@ public partial class _20261124100006_InitDb : Migration
             name: "AspNetUserTokens");
 
         migrationBuilder.DropTable(
+            name: "AuditActions");
+
+        migrationBuilder.DropTable(
+            name: "AuditEvents");
+
+        migrationBuilder.DropTable(
+            name: "SecurityDevices");
+
+        migrationBuilder.DropTable(
             name: "Roles");
 
         migrationBuilder.DropTable(
-            name: "Accounts");
+            name: "Accounts")
+            .Annotation("SqlServer:IsTemporal", true)
+            .Annotation("SqlServer:TemporalHistoryTableName", "AccountHistory")
+            .Annotation("SqlServer:TemporalHistoryTableSchema", null)
+            .Annotation("SqlServer:TemporalPeriodEndColumnName", "PeriodEndDateTime")
+            .Annotation("SqlServer:TemporalPeriodStartColumnName", "PeriodStartDateTime");
     }
 }

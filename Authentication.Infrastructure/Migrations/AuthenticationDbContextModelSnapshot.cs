@@ -16,7 +16,7 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201072141_InitDb4";
+    public override string LastMigrationId => "20261204154019_InitDb";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -63,6 +63,16 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("PasswordHash")
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<DateTime>("PeriodEndDateTime")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("datetime2")
+                    .HasColumnName("PeriodEndDateTime");
+
+                b.Property<DateTime>("PeriodStartDateTime")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("datetime2")
+                    .HasColumnName("PeriodStartDateTime");
+
                 b.Property<string>("SecurityHash")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -85,6 +95,17 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("Accounts");
+
+                b.ToTable(tb => tb.IsTemporal(ttb =>
+                        {
+                            ttb.UseHistoryTable("AccountHistory");
+                            ttb
+                                .HasPeriodStart("PeriodStartDateTime")
+                                .HasColumnName("PeriodStartDateTime");
+                            ttb
+                                .HasPeriodEnd("PeriodEndDateTime")
+                                .HasColumnName("PeriodEndDateTime");
+                        }));
             });
 
         modelBuilder.Entity("Authentication.Domain.Models.Entities.AuditEvent", b =>
@@ -106,6 +127,9 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("ActionId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<string>("AffectedColumns")
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("CorrelationId")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -115,6 +139,11 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("datetimeoffset");
 
                 b.Property<string>("RowId")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("SessionId")
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
@@ -274,6 +303,10 @@ partial class AuthenticationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("IpAddress")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("UserAgent")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 

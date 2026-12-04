@@ -14,6 +14,7 @@ namespace Authentication.Infrastructure
         {
             #region SEEDERS
             services.AddScoped<ISeeder, AccountStatusSeederRepository>();
+            services.AddScoped<ISeeder, AuditActionSeederRepository>();
             services.AddScoped<ISeeder, RoleSeederRepository>();
             services.AddScoped<ISeeder, AccountSeederRepository>();
             #endregion
@@ -28,6 +29,7 @@ namespace Authentication.Infrastructure
             #endregion
 
             services.AddScoped<IAuditManager, AuditManager>();
+            services.AddScoped<IServerManager, ServerManager>();
 
             return services;
         }

@@ -14,7 +14,7 @@ namespace Authentication.Api.Controllers
     [Route("api/security/hidden")]
     [ApiController]
     //[Host("*:5050")]
-    [Authorize(Policy = Policies.Permisions.SECURITY)]
+    //[Authorize(Policy = Policies.Permisions.SECURITY)]
     public class SecurityController : ControllerBase
     {
         private readonly ISeederManager seederManager;

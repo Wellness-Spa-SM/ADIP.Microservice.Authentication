@@ -19,9 +19,18 @@ namespace Authentication.Infrastructure.Handlers
             string code = Utils.EnumToCode<AuditActionType>(data.ActionType);
             var affectedFields = auditActionRepository.GetAffectedFields(data.AuditPrimaryDetails.TableName);
             
-            var securityDevice = AuditEventHelper.ToSecurityDevice(data.SecurityDeviceDetails);
-            await securityDeviceRepository.CreateAsync(securityDevice, cancellationToken);
-            await masterRepository.SaveAsync(cancellationToken);
+            var securityDevice = await securityDeviceRepository.GetByIpAndNameAsync(
+                data.SecurityDeviceDetails.IpAddress,
+                data.SecurityDeviceDetails.DeviceName,
+                data.SecurityDeviceDetails.Geolocation,
+                cancellationToken);
+
+            if (securityDevice is null)
+            {
+                securityDevice = AuditEventHelper.ToSecurityDevice(data.SecurityDeviceDetails);
+                await securityDeviceRepository.CreateAsync(securityDevice, cancellationToken);
+                await masterRepository.SaveAsync(cancellationToken);
+            }
 
             var auditActionId = await auditActionRepository.GetIdByCode(code, cancellationToken);
             var auditEvent = AuditEventHelper.ToAuditEvent(

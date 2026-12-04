@@ -17,8 +17,5 @@ namespace Authentication.Domain.Models.Complex
 
         [Required]
         public string RowId { get; set; }
-
-        [Required]
-        public string CorrelationId { get; set; }
     }
 }

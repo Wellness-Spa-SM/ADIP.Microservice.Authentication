@@ -31,6 +31,7 @@ namespace Authentication.Infrastructure.Repositories
                     && d.TableName == auditEvent.TableName
                     && d.RowId == auditEvent.RowId
                     && d.DateTimeActed == auditEvent.DateTimeActed
+                    && d.SessionId == auditEvent.SessionId
                 )
                 .AnyAsync(cancellationToken);
         }

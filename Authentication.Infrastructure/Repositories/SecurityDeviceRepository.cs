@@ -26,13 +26,17 @@ namespace Authentication.Infrastructure.Repositories
 
         public async Task<SecurityDevice?> GetByIpAndNameAsync(
             string ipAddress, 
-            string deviceName, 
+            string deviceName,
+            string geolocation,
             CancellationToken cancellationToken,
             bool isUntrack = false)
         {
             var entity = isUntrack ? Entity.Untracked : Entity.Source;
-            return await entity.FirstOrDefaultAsync(
-                d => d.IpAddress == ipAddress && d.DeviceName == deviceName, cancellationToken);
+            return await entity.FirstOrDefaultAsync(d => 
+                d.IpAddress == ipAddress 
+                && d.DeviceName == deviceName
+                && d.Geolocation == geolocation
+                , cancellationToken);
         }
 
         public override async Task<bool> IsExistAsync(SecurityDevice entity, CancellationToken cancellationToken)

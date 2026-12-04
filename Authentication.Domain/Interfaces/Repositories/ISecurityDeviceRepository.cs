@@ -10,6 +10,7 @@ namespace Authentication.Domain.Interfaces.Repositories
         Task<SecurityDevice?> GetByIpAndNameAsync(
             string ipAddress,
             string deviceName,
+            string geolocation,
             CancellationToken cancellationToken,
             bool isUntrack = false);
     }

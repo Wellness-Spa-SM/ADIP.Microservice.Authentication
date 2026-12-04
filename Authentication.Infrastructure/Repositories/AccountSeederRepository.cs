@@ -1,4 +1,7 @@
 ﻿using Authentication.Common.Constants.Enums;
+using Authentication.Domain.Interfaces;
+using Authentication.Domain.Interfaces.Repositories;
+using Authentication.Domain.Models.Complex;
 using Authentication.Domain.Models.Entities;
 using Authentication.Domain.Models.Entities.CodesTable;
 using Authentication.Infrastructure.Contexts;
@@ -15,10 +18,11 @@ using TM.Common.Utils;
 namespace Authentication.Infrastructure.Repositories
 {
     public class AccountSeederRepository(
-        AuthenticationDbContext dbContext, 
-        UserManager<Account> userManager) :
+        AuthenticationDbContext dbContext,
+        IServerManager serverManager,
+        IAccountRepository accountRepository) :
         Seeder<AuthenticationDbContext, Account, string>
-        (accounts, dbContext, x => x.Id, callBackAsync: acc => CreateAccountAsync(dbContext, userManager, acc))
+        (accounts, dbContext, x => x.Id, callBackAsync: acc => CreateAccountAsync(dbContext, serverManager, accountRepository, acc))
     {
         private static IList<Account> accounts =
         [
@@ -139,7 +143,8 @@ namespace Authentication.Infrastructure.Repositories
 
         private static async Task CreateAccountAsync(
             AuthenticationDbContext authenticationDbContext,
-            UserManager<Account> userManager, 
+            IServerManager serverManager,
+            IAccountRepository accountRepository, 
             IReadOnlyList<Account> accounts)
         {
             var dbRoles = await authenticationDbContext.Roles.Untracked.ToListAsync();
@@ -153,11 +158,13 @@ namespace Authentication.Infrastructure.Repositories
                     RoleType = ar.RoleType
                 });
 
+            SecurityDeviceDetails? securityDeviceDetails = serverManager.GetSecurityDeviceDetails();
+
             foreach (var _data in accounts)
             {
                 string roleName = joinedRoles.First(x => x.AccountId == _data.Id).RoleName!;
-                await userManager.CreateAsync(_data, _data.PasswordHash!);
-                await userManager.AddToRoleAsync(_data, roleName);
+                await accountRepository.CreateAsync(_data, _data.PasswordHash!, securityDeviceDetails, CancellationToken.None);
+                await accountRepository.AssignRole(_data, roleName);
             }
         }
     }

@@ -1,7 +1,10 @@
-﻿using Authentication.Domain.Interfaces;
+﻿using Authentication.Common.Constants;
+using Authentication.Common.Constants.Enums;
+using Authentication.Domain.Interfaces;
 using Authentication.Domain.Interfaces.Repositories;
 using Authentication.Domain.Models.Complex;
 using Authentication.Domain.Models.Entities;
+using Authentication.Domain.Models.Entities.CodesTable;
 using Authentication.Infrastructure.Contexts;
 using Authentication.Infrastructure.Helpers;
 using Microsoft.AspNetCore.Identity;
@@ -17,13 +20,6 @@ namespace Authentication.Infrastructure.Repositories
         IPasswordHasher<Account> passwordHasher
     ) : IAccountRepository
     {
-        public async Task AddAsync(Account account, string password, CancellationToken cancellationToken)
-        {
-            var passwordHashed = passwordHasher.HashPassword(account, password);
-            account.PasswordHash = passwordHashed;
-
-            await dbContext.Accounts.Source.AddAsync(account, cancellationToken);
-        }
 
         public async Task CreateAsync(
             Account account, 
@@ -31,14 +27,15 @@ namespace Authentication.Infrastructure.Repositories
             SecurityDeviceDetails securityDeviceDetails,
             CancellationToken cancellationToken)
         {
+            account.PasswordHash = null;
             var result = await userManager.CreateAsync(account, password);
-            Guard.ThrowInvalidOperationIf(!result.Succeeded, result.Errors.First().Description);
+            Guard.ThrowInvalidOperationIf(!result.Succeeded, result.Errors.Select(e => e.Description).FirstOrDefault());
 
             var auditInfo = AuditEventHelper.ToAuditWriteInfo(
                     tableName: nameof(Account),
                     rowId: account.Id,
                     securityDeviceDetails: securityDeviceDetails,
-                    accountId: account.Id);
+                    accountId: StaticDetail.DOMAIN_SYSTEM);
 
             await auditManager.WriteAsync(auditInfo, CancellationToken.None);
         }
@@ -49,5 +46,21 @@ namespace Authentication.Infrastructure.Repositories
                 && a.LastName.ToLower() == lastName.ToLower()
                 && a.NormalizedUserName == username.ToUpper()
             );
+        public async Task AssignRole(Account account, RoleType roleType)
+        {
+            var role = await dbContext.Roles.Untracked.FirstOrDefaultAsync(r => r.RoleType == roleType);
+            Guard.AgainstNull(role, Message.Error.ROLE_NOT_FOUND);
+            await userManager.AddToRoleAsync(account, role.Name);
+        }
+
+        public async Task AssignRole(Account account, RoleType roleType, IEnumerable<Role> roles)
+        {
+            var role = roles.FirstOrDefault(r => r.RoleType == roleType);
+            Guard.AgainstNull(role, Message.Error.ROLE_NOT_FOUND);
+            await userManager.AddToRoleAsync(account, role.Name);
+        }
+
+        public async Task AssignRole(Account account, string roleName) => 
+            await userManager.AddToRoleAsync(account, roleName);
     }
 }
