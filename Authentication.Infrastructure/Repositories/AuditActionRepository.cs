@@ -39,6 +39,7 @@ namespace Authentication.Infrastructure.Repositories
                     (e.State == EntityState.Modified || e.State == EntityState.Added))
                 .SelectMany(e =>
                     e.Properties
+                        .Where(p => p.IsModified)
                         .Select(p => p.Metadata.Name))
                 .Distinct();
         }

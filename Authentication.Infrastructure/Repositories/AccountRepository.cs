@@ -46,6 +46,7 @@ namespace Authentication.Infrastructure.Repositories
                 && a.LastName.ToLower() == lastName.ToLower()
                 && a.NormalizedUserName == username.ToUpper()
             );
+
         public async Task AssignRole(Account account, RoleType roleType)
         {
             var role = await dbContext.Roles.Untracked.FirstOrDefaultAsync(r => r.RoleType == roleType);

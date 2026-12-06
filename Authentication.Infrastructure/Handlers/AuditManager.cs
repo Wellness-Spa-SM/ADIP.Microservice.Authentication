@@ -4,6 +4,7 @@ using Authentication.Domain.Interfaces;
 using Authentication.Domain.Interfaces.Repositories;
 using Authentication.Domain.Models.Complex;
 using Authentication.Infrastructure.Helpers;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Authentication.Infrastructure.Handlers
 {
@@ -17,7 +18,7 @@ namespace Authentication.Infrastructure.Handlers
         public async Task WriteAsync(AuditWriteInfo data, CancellationToken cancellationToken)
         {
             string code = Utils.EnumToCode<AuditActionType>(data.ActionType);
-            var affectedFields = auditActionRepository.GetAffectedFields(data.AuditPrimaryDetails.TableName);
+            var affectedFields = await GetAffectedFilesAsync(data.AuditPrimaryDetails.TableName, data.ActionType);
             
             var securityDevice = await securityDeviceRepository.GetByIpAndNameAsync(
                 data.SecurityDeviceDetails.IpAddress,
@@ -40,6 +41,12 @@ namespace Authentication.Infrastructure.Handlers
                 affectedFields);
             await auditEventRepository.CreateAsync(auditEvent, cancellationToken);
             await masterRepository.SaveAsync(cancellationToken);
+        }
+
+        private async Task<IEnumerable<string>> GetAffectedFilesAsync(string tableName, AuditActionType auditActionType)
+        {
+            bool isCreateOrDelete = auditActionType == AuditActionType.Create || auditActionType == AuditActionType.Delete;
+            return isCreateOrDelete ? ["ALL"] : auditActionRepository.GetAffectedFields(tableName);
         }
     }
 }
