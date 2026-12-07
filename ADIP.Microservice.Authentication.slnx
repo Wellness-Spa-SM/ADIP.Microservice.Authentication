@@ -1,12 +1,31 @@
 <Solution>
   <Folder Name="/Items/">
     <File Path=".gitattributes" />
-    <File Path=".github/AGENTS.md" />
-    <File Path=".github/copilot-instructions.md" />
-    <File Path=".github/workflows/build.yml" />
     <File Path=".gitignore" />
     <File Path="LICENSE.txt" />
     <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Items/.copilot/">
+    <File Path=".github/AGENTS.md" />
+    <File Path=".github/copilot-instructions.md" />
+  </Folder>
+  <Folder Name="/Items/.copilot/agents/">
+    <File Path=".github/agents/code-reviewer.agent.md" />
+    <File Path=".github/agents/git-push.agent.md" />
+  </Folder>
+  <Folder Name="/Items/.copilot/instructions/">
+    <File Path=".github/instructions/api-development.instructions.md" />
+    <File Path=".github/instructions/git-push.instructions.md" />
+    <File Path=".github/instructions/unit-testing.instructions.md" />
+  </Folder>
+  <Folder Name="/Items/.copilot/prompts/">
+    <File Path=".github/prompts/bugfix-bugid.prompt.md" />
+  </Folder>
+  <Folder Name="/Items/.copilot/skills/">
+    <File Path=".github/skills/bugfix-bugid-results.skills.md" />
+  </Folder>
+  <Folder Name="/Items/.workflows/">
+    <File Path=".github/workflows/build.yml" />
   </Folder>
   <Folder Name="/Shared/">
     <Project Path="Authentication.Common/Authentication.Common.csproj" />
