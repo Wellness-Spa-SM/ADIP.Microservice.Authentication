@@ -16,6 +16,7 @@ namespace Authentication.Infrastructure.Repositories
     internal class AccountRepository(
         AuthenticationDbContext dbContext, 
         UserManager<Account> userManager,
+        SignInManager<Account> signInManager,
         IAuditManager auditManager,
         IPasswordHasher<Account> passwordHasher
     ) : IAccountRepository
@@ -63,5 +64,39 @@ namespace Authentication.Infrastructure.Repositories
 
         public async Task AssignRole(Account account, string roleName) => 
             await userManager.AddToRoleAsync(account, roleName);
+
+        public async Task<Account> SignInAsync(
+            string username, 
+            string plaintextPassword,
+            SecurityDeviceDetails securityDeviceDetails,
+            CancellationToken cancellationToken)
+        {
+            Account? account = null;
+            try
+            {
+                account = await userManager.FindByNameAsync(username);
+                Guard.AgainstNull(account, Message.Error.INVALID_CREDENTIALS);
+
+                cancellationToken.ThrowIfCancellationRequested();
+                var result = await signInManager.PasswordSignInAsync(account, plaintextPassword, false, false);
+                Guard.ThrowInvalidOperationIf(!result.Succeeded, Message.Error.INVALID_CREDENTIALS);
+
+                return account;
+            }
+            catch
+            {
+                throw;
+            }
+            finally
+            {
+                var auditInfo = AuditEventHelper.ToAuditWriteInfo(
+                        tableName: nameof(Account),
+                        rowId: account?.Id ?? string.Empty,
+                        securityDeviceDetails: securityDeviceDetails,
+                        accountId: account?.Id ?? StaticDetail.UNKNOWN_ACTOR,
+                        actionType: AuditActionType.Access);
+                await auditManager.WriteAsync(auditInfo, CancellationToken.None);
+            }
+        }
     }
 }

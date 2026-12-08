@@ -28,7 +28,7 @@ namespace Authentication.Infrastructure.Handlers
 
             if (securityDevice is null)
             {
-                securityDevice = AuditEventHelper.ToSecurityDevice(data.SecurityDeviceDetails);
+                securityDevice = AuditEventHelper.ToSecurityDevice(data.SecurityDeviceDetails, shouldSanitize: false);
                 await securityDeviceRepository.CreateAsync(securityDevice, cancellationToken);
                 await masterRepository.SaveAsync(cancellationToken);
             }

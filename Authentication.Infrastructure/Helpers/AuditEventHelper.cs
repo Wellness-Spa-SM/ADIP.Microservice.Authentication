@@ -13,15 +13,15 @@ namespace Authentication.Infrastructure.Helpers
 {
     internal class AuditEventHelper
     {
-        internal static SecurityDevice ToSecurityDevice(SecurityDeviceDetails data, Guid? id = null)
+        internal static SecurityDevice ToSecurityDevice(SecurityDeviceDetails data, Guid? id = null, bool shouldSanitize = true)
         {
             return new()
             {
                 Id = id ?? Guid.NewGuid(),
-                DeviceName = Security.Sanitize(data.DeviceName),
-                IpAddress = Security.Sanitize(data.IpAddress),
-                Geolocation = Security.Sanitize(data.Geolocation),
-                UserAgent = Security.Sanitize(data.UserAgent)
+                DeviceName = shouldSanitize ? Security.Sanitize(data.DeviceName) : data.DeviceName,
+                IpAddress = shouldSanitize ? Security.Sanitize(data.IpAddress) : data.IpAddress,
+                Geolocation = shouldSanitize ? Security.Sanitize(data.Geolocation) : data.Geolocation,
+                UserAgent = shouldSanitize ? Security.Sanitize(data.UserAgent) : data.UserAgent
             };
         }
 
@@ -54,7 +54,7 @@ namespace Authentication.Infrastructure.Helpers
             string deviceName = StaticDetail.UNKNOWN_DEVICE,
             string userAgent = StaticDetail.UNKNOWN_USER_AGENT,
             string accountId = "",
-            Types.AuditActionType? actionType = Types.AuditActionType.Create)
+            Types.AuditActionType actionType = Types.AuditActionType.Create)
         {
             return new()
             {
@@ -71,7 +71,7 @@ namespace Authentication.Infrastructure.Helpers
                     DeviceName = Security.Sanitize(deviceName),
                     UserAgent = Security.Sanitize(userAgent)
                 },
-                ActionType = Types.AuditActionType.Create
+                ActionType = actionType
             };
         }
 
@@ -81,7 +81,7 @@ namespace Authentication.Infrastructure.Helpers
             string rowId,
             SecurityDeviceDetails securityDeviceDetails,
             string accountId = "",
-            Types.AuditActionType? actionType = Types.AuditActionType.Create)
+            Types.AuditActionType actionType = Types.AuditActionType.Create)
         {
             return ToAuditWriteInfo(
                 tableName,

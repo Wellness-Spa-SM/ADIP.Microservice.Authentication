@@ -13,6 +13,7 @@ namespace Authentication.Common.Constants
             public const string SECURITYDEVICE_EXIST = "Device already exist";
             public const string ACCOUNT_NOT_FOUND = "Account not found";
             public const string ROLE_NOT_FOUND = "Role not found";
+            public const string INVALID_CREDENTIALS = "Username and Password don't match";
         }
         public static class Success
         {

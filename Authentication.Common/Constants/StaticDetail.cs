@@ -12,5 +12,6 @@ namespace Authentication.Common.Constants
         public const string UNKNOWN_GEOLOCATION = "UNKNOWN-GEOLOCATION";
         public const string UNKNOWN_DEVICE = "UNKNOWN-DEVICE";
         public const string UNKNOWN_USER_AGENT = "UNKNOWN-USER-AGENT";
+        public const string UNKNOWN_ACTOR = "UNKNOWN-ACTOR";
     }
 }

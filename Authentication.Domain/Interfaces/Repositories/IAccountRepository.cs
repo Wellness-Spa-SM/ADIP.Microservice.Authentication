@@ -20,5 +20,11 @@ namespace Authentication.Domain.Interfaces.Repositories
         Task AssignRole(Account account, RoleType roleType);
         Task AssignRole(Account account, RoleType roleType, IEnumerable<Role> roles);
         Task AssignRole(Account account, string roleName);
+
+        Task<Account> SignInAsync(
+            string username, 
+            string plaintextPassword,
+            SecurityDeviceDetails securityDeviceDetails,
+            CancellationToken cancellationToken);
     }
 }

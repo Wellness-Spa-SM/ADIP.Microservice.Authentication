@@ -3,16 +3,11 @@ using Authentication.Application.Models.Dtos;
 using Authentication.Application.Services.Interfaces;
 using Authentication.Common;
 using Authentication.Common.Constants;
-using Authentication.Common.Constants.Enums;
-using Authentication.Domain.Interfaces;
 using Authentication.Domain.Interfaces.Repositories;
-using Authentication.Domain.Models.Complex;
 using Authentication.Domain.Models.Entities;
 using Microsoft.AspNetCore.Identity;
 using TM.Common.EntityFrameworkCore.Models.Complex;
-using TM.Common.EntityFrameworkCore.Models.DataAccessObjects;
 using TM.Common.Utils;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Authentication.Application.Services.Implementations
 {
@@ -33,6 +28,25 @@ namespace Authentication.Application.Services.Implementations
                     request.Data.Password, 
                     request.SecurityDeviceDetails, 
                     cancellationToken);
+                return TaskResult.Success(Message.Success.ACCOUNT_CREATED);
+            }
+            catch (Exception ex)
+            {
+                return TaskResult.Fail(ex.Message);
+            }
+        }
+
+        public async Task<TaskResult> SignInAsync(RequestDto<SignInDto> request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await accountRepository.SignInAsync(
+                    request.Data.Username,
+                    request.Data.Password,
+                    request.SecurityDeviceDetails,
+                    cancellationToken);
+                await masterRepository.SaveAsync(CancellationToken.None);
+
                 return TaskResult.Success(Message.Success.ACCOUNT_CREATED);
             }
             catch (Exception ex)

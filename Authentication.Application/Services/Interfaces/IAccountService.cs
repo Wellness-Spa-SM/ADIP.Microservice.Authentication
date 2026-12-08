@@ -8,8 +8,9 @@ namespace Authentication.Application.Services.Interfaces
 {
     public interface IAccountService
     {
-        Task<TaskResult> CreateAccount(RequestDto<CreateAccountDto> data, CancellationToken cancellationToken);
-        Task<TaskResult> UpdateAccountPasswordByEmailAsync(UpdateAccountPasswordDto data, CancellationToken cancellationToken);
-        Task<TaskResult> UnsecureUpdateAccountPasswordByEmailAsync(UnsecureUpdateAccountPasswordDto data, CancellationToken cancellationToken);
+        Task<TaskResult> CreateAccount(RequestDto<CreateAccountDto> request, CancellationToken cancellationToken);
+        Task<TaskResult> UpdateAccountPasswordByEmailAsync(UpdateAccountPasswordDto request, CancellationToken cancellationToken);
+        Task<TaskResult> UnsecureUpdateAccountPasswordByEmailAsync(UnsecureUpdateAccountPasswordDto request, CancellationToken cancellationToken);
+        Task<TaskResult> SignInAsync(RequestDto<SignInDto> request, CancellationToken cancellationToken);
     }
 }
