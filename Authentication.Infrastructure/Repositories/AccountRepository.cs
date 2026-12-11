@@ -98,5 +98,23 @@ namespace Authentication.Infrastructure.Repositories
                 await auditManager.WriteAsync(auditInfo, CancellationToken.None);
             }
         }
+
+        public async Task<Account?> FindById(string id, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return await userManager.FindByIdAsync(id);
+        }
+
+        public async Task<Role?> FindRoleByCode(RoleType roleType) =>
+            await dbContext.Roles.Untracked.FirstOrDefaultAsync(r => r.RoleType == roleType);
+
+        public async Task<IReadOnlyList<Account>> GetAllAcounts(CancellationToken cancellationToken) =>
+            await dbContext.Accounts.Untracked.ToListAsync(cancellationToken);
+
+        public async Task<IReadOnlyList<IdentityUserRole<string>>> GetAllAcountRoles(CancellationToken cancellationToken) =>
+            await dbContext.UserRoles.AsNoTracking().ToListAsync(cancellationToken);
+
+        public async Task<IReadOnlyList<Role>> GetAllRoles(CancellationToken cancellationToken) =>
+            await dbContext.Roles.Untracked.ToListAsync(cancellationToken);
     }
 }

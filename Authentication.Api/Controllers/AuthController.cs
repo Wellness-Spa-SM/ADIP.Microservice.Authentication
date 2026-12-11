@@ -2,6 +2,7 @@
 using Authentication.Application.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using TM.Common.EntityFrameworkCore.Models.Complex;
+using TM.Common.EntityFrameworkCore.Models.Dtos;
 
 namespace Authentication.Api.Controllers
 {
@@ -11,7 +12,7 @@ namespace Authentication.Api.Controllers
     {
 
         [HttpPost("sign-in")]
-        public async Task<TaskResult> SignIn([FromBody] RequestDto<SignInDto> data, CancellationToken cancellationToken)
+        public async Task<ResponseDto<TaskResult>> SignIn([FromBody] RequestDto<SignInDto> data, CancellationToken cancellationToken)
         {
             return await accountService.SignInAsync(data, cancellationToken);
         }

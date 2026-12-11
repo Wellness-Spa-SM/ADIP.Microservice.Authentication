@@ -8,19 +8,22 @@
 	
 	<ItemGroup>
 		<PackageReference Include="HashiCorp.Vault" Version="0.3.0" />
-		<PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.14" />
-		<PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.14" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="11.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
-		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0">
+		<PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.15" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="11.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.1">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="StackExchange.Redis" Version="3.4.35" />
+		<PackageReference Include="StackExchange.Redis" Version="3.5.0" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="TM.Common.Constants" Version="1.0.1" />
-		<PackageReference Include="TM.Common.EntityFrameworkCore" Version="1.0.1" />
+		<PackageReference Include="TM.Common.EntityFrameworkCore" Version="1.0.3" />
 		<PackageReference Include="TM.Common.Models" Version="1.0.1" />
 		<PackageReference Include="TM.Common.Utils" Version="1.0.3" />
 	</ItemGroup>

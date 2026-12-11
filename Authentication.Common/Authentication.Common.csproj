@@ -9,9 +9,9 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
 		<PackageReference Include="TM.Common.Constants" Version="1.0.1" />
-		<PackageReference Include="TM.Common.EntityFrameworkCore" Version="1.0.1" />
+		<PackageReference Include="TM.Common.EntityFrameworkCore" Version="1.0.3" />
 		<PackageReference Include="TM.Common.Models" Version="1.0.1" />
-		<PackageReference Include="TM.Common.Utils" Version="1.0.2" />
+		<PackageReference Include="TM.Common.Utils" Version="1.0.3" />
 	</ItemGroup>
 	
 	<ItemGroup>

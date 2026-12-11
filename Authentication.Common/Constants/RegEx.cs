@@ -56,5 +56,11 @@ namespace Authentication.Common.Constants
             public const int MAX_LENGTH_1 = 300;
             public const int MAX_LENGTH_2 = 900;
         }
+
+
+        public static class SeqId
+        {
+            public const int MIN_LENGTH = 13;
+        }
     }
 }

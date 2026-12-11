@@ -8,6 +8,8 @@ using TM.Common.EntityFrameworkCore.Models.Complex;
 using TM.Common.Utils.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Authentication.Api.Constants.StaticDetails;
+using Sqids;
+using TM.Common.EntityFrameworkCore.Models.Dtos;
 
 namespace Authentication.Api.Controllers
 {
@@ -15,19 +17,12 @@ namespace Authentication.Api.Controllers
     [ApiController]
     //[Host("*:5050")]
     //[Authorize(Policy = Policies.Permisions.SECURITY)]
-    public class SecurityController : ControllerBase
+    public class SecurityController(
+        ISeederManager seederManager,
+        IAccountService accountService,
+        IPasswordHasher<Account> passwordHasher,
+        ISecurityService securityService) : ControllerBase
     {
-        private readonly ISeederManager seederManager;
-        private readonly IAccountService accountService;
-        private readonly IPasswordHasher<Account> passwordHasher;
-
-        public SecurityController(ISeederManager seederManager, IAccountService accountService, IPasswordHasher<Account> passwordHasher)
-        {
-            this.seederManager = seederManager;
-            this.accountService = accountService;
-            this.passwordHasher = passwordHasher;
-        }
-
         [HttpPost("hash/{prefix}/{idIteration:int}/{count:int}/{isExtended:bool}")]
         public IList<string> GetHash(string prefix = "", int idIteration = 1, int count = 1, bool isExtended = false)
         {
@@ -38,6 +33,19 @@ namespace Authentication.Api.Controllers
             return list;
         }
 
+
+        [HttpGet("hash/seqid/enc/{value}/{prefix}")]
+        public string GetSequentialId(string value, string prefix = "ACC")
+        {
+            return securityService.EncodeString(value, prefix);
+        }
+
+        [HttpGet("hash/seqid/dec/{value}/{prefix}")]
+        public string GetActualId(string value, string prefix = "ACC")
+        {
+            return securityService.DecodeString(value, prefix);
+        }
+
         [HttpPost("hash/password")]
         public string GetPasswordHash([FromBody] string plainTextPassword)
         {
@@ -45,9 +53,9 @@ namespace Authentication.Api.Controllers
         }
 
         [HttpPatch("account/password")]
-        public Task<TaskResult> UpdatePasswordHash([FromBody] UnsecureUpdateAccountPasswordDto data, CancellationToken cancellationToken)
+        public async Task<ResponseDto<TaskResult>> UpdatePasswordHash([FromBody] UnsecureUpdateAccountPasswordDto data, CancellationToken cancellationToken)
         {
-            return accountService.UnsecureUpdateAccountPasswordByEmailAsync(data, cancellationToken);
+            return await accountService.UnsecureUpdateAccountPasswordByEmailAsync(data, cancellationToken);
         }
 
         [HttpPost("seed/async")]

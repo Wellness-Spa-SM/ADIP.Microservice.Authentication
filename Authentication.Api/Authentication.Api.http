@@ -1,0 +1,64 @@
+﻿@Authentication.Api_HostAddress = https://localhost:7041
+
+### Correct Username; Incorrect Password
+
+POST {{Authentication.Api_HostAddress}}/api/auth/sign-in
+Content-Type: application/json
+
+
+{
+  "data": {
+    "username": "underwriter_sample1",
+    "password": "aoidJXIZ129x_01"
+  },
+  "securityDeviceDetails": {
+    "deviceName": "SAMPLE-DEVICE-31323218219",
+    "ipAddress": "192.166.198",
+    "geolocation": "Cebu, Philippines",
+    "userAgent": "UAHdisahidqr3e2_99xh"
+  }
+}
+
+###
+
+### Incorrect Username; Incorrect Password
+
+POST {{Authentication.Api_HostAddress}}/api/auth/sign-in
+Content-Type: application/json
+
+
+{
+  "data": {
+    "username": "qAxm)CJX=ZICJx)-A",
+    "password": "aoidJXIZ129x_01"
+  },
+  "securityDeviceDetails": {
+    "deviceName": "SAMPLE-DEVICE-31323218219",
+    "ipAddress": "192.166.198",
+    "geolocation": "Cebu, Philippines",
+    "userAgent": "UAHdisahidqr3e2_99xh"
+  }
+}
+
+###
+
+### Correct Username; Correct Password
+
+POST {{Authentication.Api_HostAddress}}/api/auth/sign-in
+Content-Type: application/json
+
+
+{
+  "data": {
+    "username": "underwriter_sample1",
+    "password": "Abc123!-K3njIe"
+  },
+  "securityDeviceDetails": {
+    "deviceName": "SAMPLE-DEVICE-31323218219",
+    "ipAddress": "192.166.198",
+    "geolocation": "Cebu, Philippines",
+    "userAgent": "UAHdisahidqr3e2_99xh"
+  }
+}
+
+###
