@@ -7,6 +7,7 @@ namespace Authentication.Api.Extensions.App
         public static void AddMiddlewareConfig(this WebApplication app)
         {
             app.UseHttpsRedirection();
+            CorsConfig(app);
 
             if (app.Environment.IsDevelopment())
             {
@@ -19,6 +20,11 @@ namespace Authentication.Api.Extensions.App
             app.UseAuthorization();
 
             app.MapControllers();
+        }
+
+        private static void CorsConfig(WebApplication app)
+        {
+            app.UseCors("AllowAngularDev");
         }
     }
 }

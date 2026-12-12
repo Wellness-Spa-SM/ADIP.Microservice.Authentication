@@ -12,6 +12,16 @@ namespace Authentication.Api.Extensions.Program
             builder.Services.AddOpenApi();
             builder.Services.AddSingleton(SecurityService.GetSqidEncoderConfigLong());
             builder.Services.AddSingleton(SecurityService.GetSqidEncoderConfigULong());
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAngularDev", policy =>
+                {
+                    policy.WithOrigins("http://localhost:4200")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
         }
     }
 }

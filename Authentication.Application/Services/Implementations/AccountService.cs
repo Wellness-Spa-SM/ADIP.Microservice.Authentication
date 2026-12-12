@@ -77,8 +77,8 @@ namespace Authentication.Application.Services.Implementations
                         accounts,
                         grp => grp.AccountId,
                         acc => acc.Id,
-                        (grp, acc) => AccountHelper.ToListItemAccount(index++, acc, grp.Role, securityService, sessionId)
-                    ).ToList();
+                        (grp, acc) => AccountHelper.ToListItemAccount(index++, acc, grp.Role, securityService, sessionId))
+                    .ToList();
 
                 var result = new ListAccountDto()
                 {
@@ -86,7 +86,7 @@ namespace Authentication.Application.Services.Implementations
                     Count = index
                 };
 
-                return ResponseDto<ListAccountDto>.Ok("Fetched all accounts successfully", result);
+                return ResponseDto<ListAccountDto>.Ok(Message.Success.ALL_ACCOUNT_FETCHED, result);
             }
             catch (Exception ex)
             {
@@ -100,7 +100,7 @@ namespace Authentication.Application.Services.Implementations
             {
                 var actualId = securityService.DecodeString(id, "ACC");
                 if (string.IsNullOrEmpty(actualId))
-                    return ResponseDto<SearchedAccountDto>.Bad("Invalid Account ID.");
+                    return ResponseDto<SearchedAccountDto>.Bad(Message.Error.INVALID_ACCOUNT_ID);
 
                 var account = await accountRepository.FindById(actualId, cancellationToken);
                 Guard.AgainstNull(account, Message.Error.ACCOUNT_NOT_FOUND);
@@ -111,7 +111,7 @@ namespace Authentication.Application.Services.Implementations
                 Guard.AgainstNull(role, Message.Error.ROLE_NOT_FOUND);
 
                 var result = AccountHelper.ToSearchedAccount(account, role, securityService);
-                return ResponseDto<SearchedAccountDto>.Ok("Account found successfully", result);
+                return ResponseDto<SearchedAccountDto>.Ok(Message.Success.ACCOUNT_FOUND, result);
             }
             catch (Exception ex)
             {
